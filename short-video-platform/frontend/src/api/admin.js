@@ -1,0 +1,15 @@
+import request from '../utils/request'
+
+export const pendingVideosApi = (params) => request.get('/api/review/pending', { params })
+export const auditVideoApi = (data) => request.post('/api/review/audit', data)
+export const auditRecordsApi = (params) => request.get('/api/review/records', { params })
+export const dashboardApi = () => request.get('/api/admin/dashboard')
+export const adminUsersApi = (params) => request.get('/api/admin/users', { params })
+export const updateUserStatusApi = (data) => request.put('/api/admin/users/status', data)
+export const adminVideosApi = (params) => request.get('/api/admin/videos', { params })
+export const deleteVideoApi = (id) => request.delete(`/api/admin/videos/${id}`)
+export const adminCategoriesApi = () => request.get('/api/admin/categories')
+export const saveCategoryApi = (data) => request.post('/api/admin/categories', data)
+export const deleteCategoryApi = (id) => request.delete(`/api/admin/categories/${id}`)
+export const adminCommentsApi = (params) => request.get('/api/admin/comments', { params })
+export const deleteCommentApi = (id) => request.delete(`/api/admin/comments/${id}`)

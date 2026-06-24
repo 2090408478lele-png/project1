@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.shortvideo.mapper.CategoryMapper">
+    <select id="selectEnabledList" resultType="com.example.shortvideo.entity.Category">
+        select * from video_category where status = 1 order by sort asc, id asc
+    </select>
+    <select id="selectAll" resultType="com.example.shortvideo.entity.Category">
+        select * from video_category order by sort asc, id asc
+    </select>
+    <select id="selectById" resultType="com.example.shortvideo.entity.Category">
+        select * from video_category where id = #{id}
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into video_category(name, sort, status, created_at, updated_at)
+        values (#{name}, #{sort}, #{status}, #{createdAt}, #{updatedAt})
+    </insert>
+    <update id="update">
+        update video_category set name = #{name}, sort = #{sort}, status = #{status}, updated_at = #{updatedAt} where id = #{id}
+    </update>
+    <delete id="deleteById">
+        delete from video_category where id = #{id}
+    </delete>
+</mapper>

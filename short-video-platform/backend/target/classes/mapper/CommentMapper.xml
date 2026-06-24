@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.shortvideo.mapper.CommentMapper">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into video_comment(video_id, user_id, content, deleted, created_at)
+        values (#{videoId}, #{userId}, #{content}, #{deleted}, #{createdAt})
+    </insert>
+    <select id="selectById" resultType="com.example.shortvideo.entity.Comment">
+        select * from video_comment where id = #{id}
+    </select>
+    <select id="selectByVideoId" resultType="com.example.shortvideo.vo.CommentVO">
+        select c.id, c.user_id, u.nickname, u.avatar, c.content, c.created_at
+        from video_comment c
+        join sys_user u on u.id = c.user_id
+        where c.video_id = #{videoId} and c.deleted = 0
+        order by c.created_at desc
+    </select>
+    <select id="adminPage" resultType="com.example.shortvideo.vo.CommentVO">
+        select c.id, c.user_id, u.nickname, u.avatar, c.content, c.created_at
+        from video_comment c
+        join sys_user u on u.id = c.user_id
+        <where>
+            c.deleted = 0
+            <if test="keyword != null and keyword != ''">
+                and c.content like concat('%', #{keyword}, '%')
+            </if>
+        </where>
+        order by c.created_at desc
+        limit #{offset}, #{size}
+    </select>
+    <select id="adminCount" resultType="java.lang.Long">
+        select count(*)
+        from video_comment
+        <where>
+            deleted = 0
+            <if test="keyword != null and keyword != ''">
+                and content like concat('%', #{keyword}, '%')
+            </if>
+        </where>
+    </select>
+    <update id="softDelete">
+        update video_comment set deleted = 1 where id = #{id}
+    </update>
+    <select id="totalCount" resultType="java.lang.Long">
+        select count(*) from video_comment where deleted = 0
+    </select>
+</mapper>

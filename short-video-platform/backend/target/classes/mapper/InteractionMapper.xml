@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.shortvideo.mapper.InteractionMapper">
+    <select id="existLike" resultType="java.lang.Integer">
+        select 1 from video_like where video_id = #{videoId} and user_id = #{userId} limit 1
+    </select>
+    <insert id="insertLike">
+        insert into video_like(video_id, user_id, created_at) values (#{videoId}, #{userId}, now())
+    </insert>
+    <delete id="deleteLike">
+        delete from video_like where video_id = #{videoId} and user_id = #{userId}
+    </delete>
+    <select id="existFavorite" resultType="java.lang.Integer">
+        select 1 from user_favorite where video_id = #{videoId} and user_id = #{userId} limit 1
+    </select>
+    <insert id="insertFavorite">
+        insert into user_favorite(video_id, user_id, created_at) values (#{videoId}, #{userId}, now())
+    </insert>
+    <delete id="deleteFavorite">
+        delete from user_favorite where video_id = #{videoId} and user_id = #{userId}
+    </delete>
+    <select id="existFollow" resultType="java.lang.Integer">
+        select 1 from user_follow where user_id = #{userId} and follow_user_id = #{followUserId} limit 1
+    </select>
+    <insert id="insertFollow">
+        insert into user_follow(user_id, follow_user_id, created_at) values (#{userId}, #{followUserId}, now())
+    </insert>
+    <delete id="deleteFollow">
+        delete from user_follow where user_id = #{userId} and follow_user_id = #{followUserId}
+    </delete>
+    <select id="selectFollowUserIds" resultType="java.lang.Long">
+        select follow_user_id from user_follow where user_id = #{userId}
+    </select>
+    <select id="countFollow" resultType="java.lang.Long">
+        select count(*) from user_follow where user_id = #{userId}
+    </select>
+    <select id="countFans" resultType="java.lang.Long">
+        select count(*) from user_follow where follow_user_id = #{userId}
+    </select>
+</mapper>

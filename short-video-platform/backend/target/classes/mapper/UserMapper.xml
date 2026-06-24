@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.shortvideo.mapper.UserMapper">
+    <select id="selectById" resultType="com.example.shortvideo.entity.User">
+        select * from sys_user where id = #{id}
+    </select>
+    <select id="selectByUsername" resultType="com.example.shortvideo.entity.User">
+        select * from sys_user where username = #{username} limit 1
+    </select>
+    <select id="selectRoleCodesByUserId" resultType="java.lang.String">
+        select r.role_code
+        from sys_role r
+        join sys_user_role ur on r.id = ur.role_id
+        where ur.user_id = #{userId}
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_user(username, password, nickname, avatar, signature, status, created_at, updated_at)
+        values (#{username}, #{password}, #{nickname}, #{avatar}, #{signature}, #{status}, #{createdAt}, #{updatedAt})
+    </insert>
+    <insert id="insertUserRole">
+        insert into sys_user_role(user_id, role_id) values (#{userId}, #{roleId})
+    </insert>
+    <update id="updateProfile">
+        update sys_user
+        set nickname = #{nickname},
+            signature = #{signature},
+            avatar = #{avatar},
+            updated_at = #{updatedAt}
+        where id = #{id}
+    </update>
+    <select id="adminPage" resultType="com.example.shortvideo.entity.User">
+        select * from sys_user
+        <where>
+            <if test="keyword != null and keyword != ''">
+                and (username like concat('%', #{keyword}, '%') or nickname like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+        order by id desc limit #{offset}, #{size}
+    </select>
+    <select id="adminCount" resultType="java.lang.Long">
+        select count(*)
+        from sys_user
+        <where>
+            <if test="keyword != null and keyword != ''">
+                and (username like concat('%', #{keyword}, '%') or nickname like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+    <update id="updateStatus">
+        update sys_user set status = #{status}, updated_at = now() where id = #{userId}
+    </update>
+    <select id="selectProfile" resultType="com.example.shortvideo.vo.UserProfileVO">
+        select u.id,
+               u.username,
+               u.nickname,
+               u.avatar,
+               u.signature,
+               (select count(*) from user_follow f where f.user_id = u.id) as follow_count,
+               (select count(*) from user_follow f where f.follow_user_id = u.id) as fan_count,
+               (select count(*) from video v where v.user_id = u.id and v.deleted = 0 and v.audit_status = 1) as works_count,
+               exists(select 1 from user_follow f where f.user_id = #{viewerId} and f.follow_user_id = u.id) as followed
+        from sys_user u
+        where u.id = #{userId}
+    </select>
+    <select id="selectFollowedUsers" resultType="com.example.shortvideo.vo.UserProfileVO">
+        select u.id,
+               u.username,
+               u.nickname,
+               u.avatar,
+               u.signature,
+               (select count(*) from user_follow f where f.user_id = u.id) as follow_count,
+               (select count(*) from user_follow f where f.follow_user_id = u.id) as fan_count,
+               (select count(*) from video v where v.user_id = u.id and v.deleted = 0 and v.audit_status = 1) as works_count,
+               true as followed
+        from user_follow uf
+        join sys_user u on u.id = uf.follow_user_id
+        where uf.user_id = #{userId}
+        order by uf.created_at desc
+    </select>
+</mapper>

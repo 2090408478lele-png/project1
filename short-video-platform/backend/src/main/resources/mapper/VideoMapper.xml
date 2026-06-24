@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.shortvideo.mapper.VideoMapper">
+    <sql id="videoColumn">
+        v.id, v.title, v.description, v.tags, v.video_url, v.cover_url, v.category_id, c.name as category_name,
+        v.user_id, u.nickname as author_name, u.avatar as author_avatar, v.play_count, v.like_count,
+        v.favorite_count, v.comment_count, v.audit_status, v.audit_remark, v.created_at
+    </sql>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into video(title, description, category_id, tags, video_url, cover_url, user_id, audit_status,
+                          audit_remark, play_count, like_count, favorite_count, comment_count, deleted, created_at, updated_at)
+        values (#{title}, #{description}, #{categoryId}, #{tags}, #{videoUrl}, #{coverUrl}, #{userId}, #{auditStatus},
+                #{auditRemark}, #{playCount}, #{likeCount}, #{favoriteCount}, #{commentCount}, #{deleted}, #{createdAt}, #{updatedAt})
+    </insert>
+    <select id="selectById" resultType="com.example.shortvideo.entity.Video">
+        select * from video where id = #{id} and deleted = 0
+    </select>
+    <update id="updateAuditResult">
+        update video set audit_status = #{auditStatus}, audit_remark = #{auditRemark}, updated_at = #{updatedAt} where id = #{id}
+    </update>
+    <update id="incrementPlayCount">
+        update video set play_count = play_count + 1 where id = #{videoId}
+    </update>
+    <update id="updateLikeCount">
+        update video set like_count = greatest(like_count + #{delta}, 0) where id = #{videoId}
+    </update>
+    <update id="updateFavoriteCount">
+        update video set favorite_count = greatest(favorite_count + #{delta}, 0) where id = #{videoId}
+    </update>
+    <update id="updateCommentCount">
+        update video set comment_count = greatest(comment_count + #{delta}, 0) where id = #{videoId}
+    </update>
+    <update id="softDelete">
+        update video set deleted = 1, updated_at = now() where id = #{videoId}
+    </update>
+    <select id="selectPublicVideos" resultType="com.example.shortvideo.vo.VideoCardVO">
+        select <include refid="videoColumn"/>
+        from video v
+        join sys_user u on u.id = v.user_id
+        left join video_category c on c.id = v.category_id
+        <where>
+            v.deleted = 0 and v.audit_status = 1
+            <if test="keyword != null and keyword != ''">
+                and (v.title like concat('%', #{keyword}, '%') or v.tags like concat('%', #{keyword}, '%'))
+            </if>
+            <if test="categoryId != null">
+                and v.category_id = #{categoryId}
+            </if>
+        </where>
+        order by (v.play_count * 0.5 + v.like_count * 3 + v.favorite_count * 4 + v.comment_count * 2) desc, v.created_at desc
+        limit #{offset}, #{size}
+    </select>
+    <select id="countPublicVideos" resultType="java.lang.Long">
+        select count(*)
+        from video v
+        <where>
+            v.deleted = 0 and v.audit_status = 1
+            <if test="keyword != null and keyword != ''">
+                and (v.title like concat('%', #{keyword}, '%') or v.tags like concat('%', #{keyword}, '%'))
+            </if>
+            <if test="categoryId != null">
+                and v.category_id = #{categoryId}
+            </if>
+        </where>
+    </select>
+    <select id="selectVideoDetail" resultType="com.example.shortvideo.vo.VideoCardVO">
+        select <include refid="videoColumn"/>
+        from video v
+        join sys_user u on u.id = v.user_id
+        left join video_category c on c.id = v.category_id
+        where v.id = #{videoId} and v.deleted = 0
+    </select>
+    <select id="selectHotVideos" resultType="com.example.shortvideo.vo.VideoCardVO">
+        select <include refid="videoColumn"/>
+        from video v
+        join sys_user u on u.id = v.user_id
+        left join video_category c on c.id = v.category_id
+        where v.deleted = 0 and v.audit_status = 1
+        order by v.play_count desc, v.like_count desc, v.created_at desc
+        limit #{limit}
+    </select>
+    <select id="selectUserWorks" resultType="com.example.shortvideo.vo.VideoCardVO">
+        select <include refid="videoColumn"/>
+        from video v
+        join sys_user u on u.id = v.user_id
+        left join video_category c on c.id = v.category_id
+        where v.user_id = #{userId} and v.deleted = 0
+        order by v.created_at desc
+    </select>
+    <select id="selectFavoriteVideos" resultType="com.example.shortvideo.vo.VideoCardVO">
+        select <include refid="videoColumn"/>
+        from user_favorite f
+        join video v on f.video_id = v.id
+        join sys_user u on u.id = v.user_id
+        left join video_category c on c.id = v.category_id
+        where f.user_id = #{userId} and v.deleted = 0 and v.audit_status = 1
+        order by f.created_at desc
+    </select>
+    <select id="selectPendingVideos" resultType="com.example.shortvideo.vo.VideoCardVO">
+        select <include refid="videoColumn"/>
+        from video v
+        join sys_user u on u.id = v.user_id
+        left join video_category c on c.id = v.category_id
+        where v.deleted = 0 and v.audit_status = 0
+        order by v.created_at asc
+        limit #{offset}, #{size}
+    </select>
+    <select id="countPendingVideos" resultType="java.lang.Long">
+        select count(*) from video where deleted = 0 and audit_status = 0
+    </select>
+    <select id="adminPage" resultType="com.example.shortvideo.vo.VideoCardVO">
+        select <include refid="videoColumn"/>
+        from video v
+        join sys_user u on u.id = v.user_id
+        left join video_category c on c.id = v.category_id
+        <where>
+            v.deleted = 0
+            <if test="keyword != null and keyword != ''">
+                and v.title like concat('%', #{keyword}, '%')
+            </if>
+            <if test="auditStatus != null">
+                and v.audit_status = #{auditStatus}
+            </if>
+        </where>
+        order by v.created_at desc
+        limit #{offset}, #{size}
+    </select>
+    <select id="adminCount" resultType="java.lang.Long">
+        select count(*)
+        from video v
+        <where>
+            v.deleted = 0
+            <if test="keyword != null and keyword != ''">
+                and v.title like concat('%', #{keyword}, '%')
+            </if>
+            <if test="auditStatus != null">
+                and v.audit_status = #{auditStatus}
+            </if>
+        </where>
+    </select>
+</mapper>

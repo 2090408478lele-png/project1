@@ -1,0 +1,1 @@
+import{p}from"./index-BpMY5Nqy.js";const r=o=>{const a=new FormData;return a.append("file",o),p.post("/api/upload/video",a)},e=o=>{const a=new FormData;return a.append("file",o),p.post("/api/upload/cover",a)},n=o=>{const a=new FormData;return a.append("file",o),p.post("/api/upload/avatar",a)};export{e as a,r as b,n as u};

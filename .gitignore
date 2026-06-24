@@ -1,0 +1,7 @@
+# 忽略上传视频目录
+short-video-platform/upload/video/
+
+# 忽略深度学习模型权重（90MB+，避免警告）
+*.pth
+*.pt
+*.pkl
